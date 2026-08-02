@@ -20,9 +20,7 @@ public class FilePersonDAO implements PersonDAO {
     public static final String DEFAULT_FILE_NAME = "informazioni.txt";
 
     // costanti per la gestione del file di testo
-    private static final String SEPARATOR = ";";
     private static final String CHARSET = "UTF-8";
-    private static final int FIELD_COUNT = 5;
 
     private final File file;
 
@@ -55,7 +53,7 @@ public class FilePersonDAO implements PersonDAO {
                 if (line.isEmpty()) {
                     continue; // salta righe vuote in coda al file
                 }
-                Person person = parseLine(line);
+                Person person = PersonLineCodec.parse(line);
                 if (person != null) {
                     people.add(person);
                 }
@@ -73,7 +71,7 @@ public class FilePersonDAO implements PersonDAO {
         // PrintStream in modalità "sovrascrivi": riscriviamo sempre l'intero file a partire dalla lista in memoria (single source of truth)
         try (PrintStream out = new PrintStream(file, CHARSET)) {
             for (Person person : people) {
-                out.println(formatLine(person));
+                out.println(PersonLineCodec.format(person));
             }
         } catch (FileNotFoundException e) {
             throw new PersistenceException(
@@ -81,34 +79,5 @@ public class FilePersonDAO implements PersonDAO {
         } catch (UnsupportedEncodingException e) {
             throw new PersistenceException("Charset non supportato: " + CHARSET, e);
         }
-    }
-
-    // person -> riga
-    private String formatLine(Person p) {
-        return p.getFirstName() + SEPARATOR
-                + p.getLastName() + SEPARATOR
-                + p.getAddress() + SEPARATOR
-                + p.getPhoneNumber() + SEPARATOR
-                + p.getAge();
-    }
-
-    // riga -> person (return null se riga malformata)
-    private Person parseLine(String line) {
-        // splitto su ";" con limite -1 per non perdere eventuali campi vuoti finali
-        String[] fields = line.split(SEPARATOR, -1);
-
-        //! uso != e non <: una riga con PIÙ di 5 campi è ambigua quanto una con meno (non so quale campo conteneva il ";" in più), quindi la scarto invece di caricare dati potenzialmente sfasati
-        if (fields.length != FIELD_COUNT) {
-            return null; // riga corrotta (la ignoro, come da traccia -> evito crash totale)
-        }
-
-        int age = 0;
-        try {
-            age = Integer.parseInt(fields[4].trim());
-        } catch (NumberFormatException e) {
-            age = 0; // età non numerica su file (ignoro e metto 0, come da traccia)
-        }
-
-        return new Person(fields[0], fields[1], fields[2], fields[3], age);
     }
 }
