@@ -1,0 +1,20 @@
+# Regole sulle terminazioni di riga, valide per chiunque cloni il repository
+# (indipendentemente dal core.autocrlf configurato sulla sua macchina).
+
+# Tutto cio' che e' testo viene salvato nel repository con terminazioni LF.
+# Nella working copy Git usa la convenzione della piattaforma: CRLF su Windows, LF su Linux/Mac.
+* text=auto
+
+# Script per Windows: devono restare CRLF anche nella working copy.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# File binari: Git non deve toccarli in alcun modo.
+*.jar binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.pdf binary

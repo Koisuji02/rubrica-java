@@ -191,7 +191,7 @@ public class PersonEditorDialog extends JDialog {
             return;
         }
         if (!phoneNumber.matches(PHONE_NUMBER_PATTERN)) {
-            showValidationError("Il telefono può contenere solo cifre, con un eventuale '+' iniziale.",
+            showValidationError("Il telefono può contenere solo cifre, con un eventuale '+' iniziale, spazi e '-'.",
                     phoneNumberField);
             return;
         }
