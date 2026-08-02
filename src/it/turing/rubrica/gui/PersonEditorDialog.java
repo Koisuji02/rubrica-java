@@ -1,7 +1,6 @@
 package it.turing.rubrica.gui;
 
 import java.awt.BorderLayout;
-import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -11,6 +10,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 
 import javax.swing.BorderFactory;
+import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
@@ -18,13 +18,14 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
 
 import it.turing.rubrica.model.Person;
 
 /**
  * Finestra editor-persona (per inserire i dati della persona da aggiungere/modificare)
- * 1 riga per campo, nomeCampo - valoreCampo (JLabel + JTextField) + i due bottoni salva/annulla
+ * 1 riga per campo, nomeCampo - valoreCampo (JLabel + JTextField) + i due bottoni salva/annulla (EXTRA 3: in una JToolBar)
  */
 
 //? JDialog vs JFrame: entrambe sono finestre, ma un dialog è subordinato a un'altra finestra (il suo owner): gli sta sempre sopra, si minimizza insieme a lui e non compare come voce separata nella barra delle applicazioni. È esattamente ciò che chiede la traccia: "sopra la finestra principale deve apparire la finestra editor-persona"
@@ -43,8 +44,8 @@ public class PersonEditorDialog extends JDialog {
     //? Con l'EXTRA 5 (MySQL) questo vincolo non servirebbe più, ma il DAO su file resta disponibile, quindi il controllo resta (semplicemente rifiuta il ";")
     private static final String FORBIDDEN_CHARACTER = ";";
 
-    //! NOTE: telefono = solo cifre, con al massimo un "+" iniziale per il prefisso internazionale
-    //? regex: \\+? = un "+" facoltativo e [0-9]+ = una o più cifre
+    //! NOTE: telefono = cifre, spazi e trattini, con al massimo un "+" iniziale per il prefisso internazionale
+    //? regex: \\+? = un "+" facoltativo, [0-9] = prima cifra obbligatoria, [0-9 \\-]* = poi zero o più fra cifre, spazi e trattini
     private static final String PHONE_NUMBER_PATTERN = "\\+?[0-9][0-9 \\-]*";
 
     private final JTextField firstNameField = new JTextField(TEXT_FIELD_COLUMNS);
@@ -91,7 +92,8 @@ public class PersonEditorDialog extends JDialog {
     private void initLayout() {
         //? GridBagLayout: griglia a celle di dimensione libera, ogni componente porta i propri vincoli
         JPanel formPanel = new JPanel(new GridBagLayout());
-        formPanel.setBorder(BorderFactory.createEmptyBorder(12, 12, 4, 12)); // margine interno
+        // EXTRA 3: margine inferiore uguale agli altri, perché sotto il form non c'è più il pannello bottoni
+        formPanel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         addFormRow(formPanel, 0, "Nome", firstNameField);
         addFormRow(formPanel, 1, "Cognome", lastNameField);
@@ -100,8 +102,9 @@ public class PersonEditorDialog extends JDialog {
         addFormRow(formPanel, 4, "Età", ageField);
 
         setLayout(new BorderLayout());
+        //! EXTRA 3: la toolbar va in NORTH e il pannello bottoni in SOUTH sparisce
+        add(createToolBar(), BorderLayout.NORTH);
         add(formPanel, BorderLayout.CENTER);
-        add(createButtonPanel(), BorderLayout.SOUTH);
     }
 
     /** Aggiunge una riga "etichetta : campo" alla griglia */
@@ -122,23 +125,23 @@ public class PersonEditorDialog extends JDialog {
         panel.add(field, fieldConstraints);
     }
 
-    // come prima per MainWindow (new, edit, delete)
-    private JPanel createButtonPanel() {
-        saveButton = new JButton("Salva");
-        saveButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                onSave();
-            }
-        });
+    // come in MainWindow: creazione dei bottoni isolata, così la logica (onSave/onCancel) non è stata toccata
+    private JToolBar createToolBar() {
+        saveButton = createButton("Salva", AppIcons.create(AppIcons.Kind.SAVE),
+                "Salva i dati della persona", new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent event) {
+                        onSave();
+                    }
+                });
 
-        cancelButton = new JButton("Annulla");
-        cancelButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                onCancel();
-            }
-        });
+        cancelButton = createButton("Annulla", AppIcons.create(AppIcons.Kind.CANCEL),
+                "Chiudi senza salvare", new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent event) {
+                        onCancel();
+                    }
+                });
 
         // premendo INVIO in un qualunque campo si attiva "Salva"
         getRootPane().setDefaultButton(saveButton);
@@ -154,10 +157,22 @@ public class PersonEditorDialog extends JDialog {
         KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), // 0 = nessun modificatore (no Ctrl/Alt/Shift)
         JComponent.WHEN_IN_FOCUSED_WINDOW);
 
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 8));
-        panel.add(saveButton);
-        panel.add(cancelButton);
-        return panel;
+        JToolBar toolBar = new JToolBar();
+        toolBar.setFloatable(false); // niente barra staccabile col trascinamento
+        toolBar.setRollover(true);   // il bordo del bottone appare solo al passaggio del mouse
+        toolBar.add(saveButton);
+        toolBar.addSeparator();      // separa il salvataggio dall'annullamento
+        toolBar.add(cancelButton);
+        return toolBar;
+    }
+
+    // stessa utility di MainWindow: testo + icona + tooltip + listener
+    private JButton createButton(String text, Icon icon, String tooltip, ActionListener listener) {
+        JButton button = new JButton(text, icon);
+        button.setToolTipText(tooltip);
+        button.setFocusable(false); // i bottoni di una toolbar non entrano nel giro del TAB
+        button.addActionListener(listener);
+        return button;
     }
 
     // caso edit
@@ -166,7 +181,7 @@ public class PersonEditorDialog extends JDialog {
         lastNameField.setText(person.getLastName());
         addressField.setText(person.getAddress());
         phoneNumberField.setText(person.getPhoneNumber());
-        ageField.setText(String.valueOf(person.getAge())); // cast
+        ageField.setText(String.valueOf(person.getAge())); // int -> String
     }
 
     private void onSave() {
