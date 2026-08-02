@@ -29,7 +29,7 @@ Credenziali iniziali: **admin / admin** (l'utente viene creato in automatico al 
 - Login utente con finestra dedicata (password mai in chiaro: hash SHA-256)
 - Toolbar con icone
 - Persistenza automatica a ogni operazione
-- Persistenza intercambiabile: **file**, **cartella**, **MySQL** — senza toccare logica né GUI
+- Persistenza intercambiabile: **file**, **cartella**, **MySQL**, senza toccare logica né GUI
 
 Evoluzioni EXTRA della traccia, tutte implementate: (1) salvataggio a cartella, (2) utenti + login, (3) toolbar con icone, (4) versionamento Git, (5) salvataggio su MySQL via JDBC
 
