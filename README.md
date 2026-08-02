@@ -2,6 +2,8 @@
 
 Rubrica telefonica desktop in **Java + Swing**, con persistenza configurabile su file o su **MySQL** (JDBC).
 
+**Codice sorgente (EXTRA 4):** <https://github.com/Koisuji02/rubrica-java>
+
 ---
 
 ## Avvio rapido (nessuna installazione)
@@ -14,9 +16,9 @@ java -jar Rubrica.jar
 
 Credenziali iniziali: **admin / admin** (l'utente viene creato in automatico al primo avvio).
 
-> Il pacchetto è consegnato con `storage=mysql` (vedi sotto). Per provarlo **subito, senza installare MySQL**,
-> apri `credenziali_database.properties`, metti `storage=file`, salva e riapri: la rubrica salva su
-> `informazioni.txt` senza alcun setup.
+> Il pacchetto è consegnato con `storage=file`: **doppio-click e funziona**, nessuna installazione.
+> Per le altre modalità (`directory`, `mysql`) basta cambiare una riga in
+> `credenziali_database.properties` (vedi sotto). Il driver MySQL è già dentro `Rubrica.jar`.
 
 ---
 
