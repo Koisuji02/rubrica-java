@@ -1,0 +1,23 @@
+# --- compilati ---
+bin/
+build/
+*.class
+*.jar
+
+# --- dati generati a runtime ---
+informazioni.txt
+informazioni/
+utenti.txt
+
+# --- file dei test ---
+test-*.txt
+test-*.properties
+test-informazioni/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.iml
+.settings/
+.classpath
+.project
