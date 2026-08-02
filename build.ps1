@@ -33,10 +33,40 @@ Write-Host "Compilo $($sources.Count) file sorgente..."
 & $javac -encoding UTF-8 --release 8 -Xlint:-options -d $outputDir $sources
 if ($LASTEXITCODE -ne 0) { throw "Compilazione fallita" }
 
+# --- fat jar: scompatto il driver MySQL dentro le classi compilate -----------
+# Cosi' Rubrica.jar e' un unico eseguibile: doppio-click e basta, niente lib/ a fianco.
+# Se il driver non c'e' (es. clone pulito) la build procede lo stesso: il jar resta
+# eseguibile in modalita' file/directory, solo la modalita' mysql richiede il driver.
+$driver = Get-ChildItem -Path "lib" -Filter "mysql-connector-j-*.jar" -ErrorAction SilentlyContinue |
+          Select-Object -First 1
+if ($driver) {
+    Write-Host "Includo il driver MySQL: $($driver.Name)"
+    Push-Location $outputDir
+    & $jar --extract --file $driver.FullName
+    # Un jar firmato, una volta rimescolato, farebbe fallire la verifica delle firme all'avvio:
+    # rimuovo i file di firma. Rimuovo anche il manifest e il module-info del driver, cosi'
+    # il nostro manifest (con Main-Class) resta l'unico. Tengo META-INF/services/java.sql.Driver:
+    # e' il file che permette a DriverManager di trovare il driver da solo.
+    Remove-Item "META-INF\*.SF","META-INF\*.DSA","META-INF\*.RSA","META-INF\MANIFEST.MF","module-info.class" -ErrorAction SilentlyContinue
+    Pop-Location
+} else {
+    Write-Host "ATTENZIONE: nessun driver in lib/, il jar NON supportera' storage=mysql"
+}
+
 # --- creazione del jar -------------------------------------------------------
 Write-Host "Creo $jarName..."
 & $jar --create --file $jarName --main-class $mainClass -C $outputDir .
 if ($LASTEXITCODE -ne 0) { throw "Creazione del jar fallita" }
+
+# --- verifica: il driver e' dentro? ------------------------------------------
+if ($driver) {
+    $hasService = & $jar --list --file $jarName | Select-String "META-INF/services/java.sql.Driver"
+    if ($hasService) {
+        Write-Host "Driver MySQL incluso correttamente (META-INF/services/java.sql.Driver presente)"
+    } else {
+        throw "Il driver non risulta incluso nel jar"
+    }
+}
 
 Write-Host "Fatto: $jarName ($((Get-Item $jarName).Length) byte)"
 Write-Host "Prova con:  java -jar $jarName"
