@@ -2,8 +2,6 @@
 
 Rubrica telefonica desktop in **Java + Swing**, con persistenza configurabile su file o su **MySQL** (JDBC).
 
-Progetto per la selezione Turing (traccia *Progetto Rubrica*, requisiti base + tutte le 5 evoluzioni EXTRA).
-
 ---
 
 ## Avvio rapido (nessuna installazione)
@@ -31,8 +29,7 @@ Credenziali iniziali: **admin / admin** (l'utente viene creato in automatico al 
 - Persistenza automatica a ogni operazione
 - Persistenza intercambiabile: **file**, **cartella**, **MySQL** — senza toccare logica né GUI
 
-Evoluzioni EXTRA della traccia, tutte implementate: (1) salvataggio a cartella · (2) utenti + login ·
-(3) toolbar con icone · (4) versionamento Git · (5) salvataggio su MySQL via JDBC.
+Evoluzioni EXTRA della traccia, tutte implementate: (1) salvataggio a cartella, (2) utenti + login, (3) toolbar con icone, (4) versionamento Git, (5) salvataggio su MySQL via JDBC
 
 ---
 
@@ -49,7 +46,7 @@ Il file `credenziali_database.properties` decide dove finiscono i dati:
 Se il file manca o `storage` ha un valore sconosciuto, si usa `file`: il jar resta sempre eseguibile.
 
 > I dati **non migrano** cambiando modalità: ogni sorgente ha i suoi dati. Passando da una all'altra la
-> rubrica appare vuota perché sta leggendo da un posto diverso — è atteso, non un bug.
+> rubrica appare vuota perché sta leggendo da un posto diverso (comportamento atteso).
 
 ---
 
@@ -64,7 +61,7 @@ Sequenza per chi prova l'applicazione:
    mysql -u root -p < schema_database.sql
    ```
 
-   Lo script crea il database `rubrica` (charset `utf8mb4`), le tabelle `persone` e `utenti`, e
+   Lo script crea il database `rubrica` (charset `utf8mb4`), le tabelle `persone` e `utenti` e
    l'utente iniziale **admin / admin**. È idempotente: rilanciarlo non causa errori.
 
    > Non hai un MySQL a portata di mano? Con Docker:
@@ -75,7 +72,7 @@ Sequenza per chi prova l'applicazione:
    > ```
 
 3. **Configurare le credenziali** in `credenziali_database.properties`
-   (`db.host`, `db.port`, `db.name`, `db.user`, `db.password`) con quelle del proprio MySQL.
+   (`db.host`, `db.port`, `db.name`, `db.user`, `db.password`) con quelle del proprio MySQL
 4. **Eseguire** `Rubrica.jar`.
 
 Il driver JDBC (MySQL Connector/J) è **già incluso dentro `Rubrica.jar`**: non serve installare altro.
@@ -89,11 +86,11 @@ d'errore leggibile con la configurazione usata (password esclusa), non uno stack
 
     gui  ->  service  ->  persistence  ->  model
 
-- **model** — `Person`, `User` (solo dati)
-- **persistence** — interfacce `PersonDAO`/`UserDAO` e le implementazioni (file, cartella, MySQL);
+- **model** = `Person`, `User` (solo dati)
+- **persistence** = interfacce `PersonDAO`/`UserDAO` e le implementazioni (file, cartella, MySQL);
   una `DAOFactory` sceglie l'implementazione leggendo la configurazione
-- **service** — `AddressBookService`, `AuthenticationService` (logica + salvataggio automatico)
-- **gui** — finestre Swing (non sanno nulla di dove si salvano i dati)
+- **service** = `AddressBookService`, `AuthenticationService` (logica + salvataggio automatico)
+- **gui** = finestre Swing (non sanno nulla di dove si salvano i dati)
 
 Cambiare il modo di salvare i dati tocca **solo** la persistenza: logica e interfaccia restano identiche.
 
